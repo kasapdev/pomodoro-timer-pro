@@ -574,13 +574,20 @@
     });
   }
 
+  // True while the settings or help modal is open. Global shortcuts must not
+  // reach the timer while a modal has focus (e.g. pressing Space to activate
+  // a focused button inside a modal should not also start/pause the timer).
+  function anyModalOpen() {
+    return !$('settingsBackdrop').hidden || !$('helpBackdrop').hidden;
+  }
+
   function wireShortcuts() {
-    W.registerShortcut('space', function () { toggle(); }, 'Start / pause the timer');
-    W.registerShortcut('r', function () { reset(); }, 'Reset the current timer');
-    W.registerShortcut('s', function () { skip(); }, 'Skip to the next session');
-    W.registerShortcut('m', function () { toggleMute(); }, 'Mute / unmute chime');
-    W.registerShortcut('mod+,', function () { openSettings(); }, 'Open settings');
-    W.registerShortcut('?', function () { openHelp(); }, 'Show keyboard shortcuts');
+    W.registerShortcut('space', function () { if (!anyModalOpen()) toggle(); }, 'Start / pause the timer');
+    W.registerShortcut('r', function () { if (!anyModalOpen()) reset(); }, 'Reset the current timer');
+    W.registerShortcut('s', function () { if (!anyModalOpen()) skip(); }, 'Skip to the next session');
+    W.registerShortcut('m', function () { if (!anyModalOpen()) toggleMute(); }, 'Mute / unmute chime');
+    W.registerShortcut('mod+,', function () { if (!anyModalOpen()) openSettings(); }, 'Open settings');
+    W.registerShortcut('?', function () { if (!anyModalOpen()) openHelp(); }, 'Show keyboard shortcuts');
   }
 
   /* ----------------------------- Init ----------------------------- */
